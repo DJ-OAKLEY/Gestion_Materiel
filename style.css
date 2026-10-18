@@ -1,0 +1,35 @@
+:root{--bg:#EEF1F4;--ink:#17212B;--muted:#5B6773;--line:#D5DBE1;--accent:#1D5C63;--danger:#B3261E}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:var(--ink);display:flex;align-items:center;gap:2rem;padding:0 1.5rem;flex-wrap:wrap}
+header strong{color:#fff;font-size:1.05rem}
+nav a{color:#B8C4CF;text-decoration:none;display:inline-block;padding:1rem .9rem;border-bottom:3px solid transparent}
+nav a.on,nav a:hover{color:#fff;border-color:#6CC4CC}
+main{max-width:1180px;margin:1.5rem auto;padding:0 1.5rem}
+h1{font-size:1.4rem;margin:0 0 1rem}
+h2{font-size:1.05rem;margin:0 0 .8rem}
+.card{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1.1rem;margin-bottom:1.2rem}
+.cols{display:grid;grid-template-columns:1fr 1.4fr;gap:1.2rem;align-items:start}
+@media(max-width:800px){.cols{grid-template-columns:1fr}}
+.form{display:flex;gap:.7rem;flex-wrap:wrap;align-items:flex-end;margin-bottom:.9rem}
+label{display:flex;flex-direction:column;font-size:.85rem;color:var(--muted);gap:.2rem}
+input,select{font:inherit;padding:.45rem .55rem;border:1px solid #B7C0C9;border-radius:4px;background:#fff;color:var(--ink);min-width:0}
+input[readonly]{background:#F1F4F6}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button,.btn{font:inherit;padding:.45rem .9rem;border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:4px;cursor:pointer;text-decoration:none;display:inline-block}
+.ghost{background:#fff;color:var(--accent)}
+.danger{background:#fff;color:var(--danger);border-color:#E3B5B2}
+.wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:.5rem .6rem;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:.85rem;color:var(--muted);font-weight:600;background:#F6F8FA}
+td.act{text-align:right}
+td.act button{margin-left:.3rem}
+td form{display:flex;gap:.4rem}
+.flash{padding:.6rem .9rem;border-radius:4px;background:#E2F0F1;border:1px solid #B5D6D9;margin-bottom:.6rem}
+.etat{padding:.1rem .6rem;border-radius:99px;font-size:.85rem;background:#E8ECF0}
+.etat.neuf{background:#D7EEDF}
+.etat.hs{background:#EFD9D7}
+.exp{color:var(--danger);font-weight:600}
+.muted{color:var(--muted)}
+.tools{display:flex;gap:.5rem;margin-bottom:.8rem;flex-wrap:wrap}

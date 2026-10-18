@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parc – Gestion du parc</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="parc">
+<header>
+  <strong>Gestion du parc</strong>
+  <nav>
+    <a href="index.html">Marques et modèles</a>
+    <a href="parc.html" class="on">Parc</a>
+    <a href="admin.html">Administration</a>
+  </nav>
+</header>
+<main>
+  <h1>Parc</h1>
+  <div id="msg"></div>
+  <div id="page"><p class="muted">Chargement de la base de données…</p></div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/sql-wasm.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

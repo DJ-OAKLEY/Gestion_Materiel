@@ -1,0 +1,28 @@
+GESTION DU PARC - version GitHub Pages (site statique)
+
+PUBLIER SUR GITHUB (sans rien installer)
+1. Sur github.com, créez un compte puis un nouveau dépôt (New repository), par exemple "parc".
+   (GitHub Pages gratuit nécessite un dépôt public. Il ne contient aucune donnée : elles restent dans le navigateur.)
+2. Cliquez sur "uploading an existing file" et glissez-déposez TOUT le contenu de ce dossier,
+   y compris le dossier js : index.html, parc.html, admin.html, style.css et js/ -> "Commit changes".
+   (si le dossier js n'est pas accepté, créez-le via "Add file > Create new file" en tapant js/util.js, etc.)
+3. Settings > Pages > Source : "Deploy from a branch", branche "main", dossier "/ (root)" > Save.
+4. Après 1 à 2 minutes, le site est disponible à : https://VOTRE-NOM.github.io/parc/
+
+IMPORTANT
+- Les données sont enregistrées dans le navigateur de chaque ordinateur (pas de base partagée).
+- Pour sauvegarder ou transmettre le parc : page Administration > "Télécharger la base (.db)",
+  puis "Importer une base" sur l'autre poste (l'import remplace les données de ce poste).
+- Vider les données du navigateur efface le parc : pensez à télécharger une sauvegarde régulièrement.
+- Une connexion Internet est nécessaire pour charger SQLite et l'export Excel.
+- Test en local : double-clic sur index.html peut ne pas fonctionner (le navigateur bloque le chargement de SQLite) ;
+  utilisez plutôt la version GitHub Pages, ou dans le Terminal : python3 -m http.server puis http://localhost:8000
+
+ORGANISATION DU CODE
+  index.html, parc.html, admin.html : les 3 pages (squelette)
+  style.css : l'apparence
+  js/util.js : outils partagés (dates, affichage, boutons)
+  js/db.js : base SQLite, sauvegarde dans le navigateur, requêtes
+  js/actions.js : ajouts, modifications, suppressions, exports
+  js/marques.js, js/parc.js, js/admin.js : affichage de chaque page
+  js/main.js : point d'entrée, relie les clics et formulaires aux actions
