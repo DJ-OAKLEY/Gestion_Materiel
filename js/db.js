@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS modele (id_modele INTEGER PRIMARY KEY AUTOINCREMENT,
 CREATE TABLE IF NOT EXISTS etat (id_etat INTEGER PRIMARY KEY AUTOINCREMENT, etat TEXT NOT NULL UNIQUE, ordre INTEGER);
 CREATE TABLE IF NOT EXISTS parc (id_parc INTEGER PRIMARY KEY AUTOINCREMENT,
   id_modele INTEGER NOT NULL REFERENCES modele(id_modele), n_serie TEXT NOT NULL UNIQUE,
-  date_achat TEXT NOT NULL, garantie INTEGER CHECK (garantie IN (1, 2)), date_fin_garantie TEXT,
+  date_achat TEXT NOT NULL, garantie INTEGER CHECK (garantie IN (0, 1, 2, 5, 10)), date_fin_garantie TEXT,
   id_etat INTEGER NOT NULL REFERENCES etat(id_etat));`;
 
 let SQL, db;
@@ -28,6 +28,22 @@ function ouvrir(bytes) {
   db = bytes ? new SQL.Database(bytes) : new SQL.Database();
   db.run("PRAGMA foreign_keys = ON");
   db.exec(SCHEMA);
+
+  // Les anciennes bases limitaient la garantie à 1 ou 2 ans. Reconstruire la
+  // table pour permettre aussi 5 ans, 10 ans et la garantie à vie (0).
+  const definition = all("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'parc'")[0]?.sql || "";
+  const ancienneContrainte = /CHECK\s*\(\s*garantie\s+IN\s*\(\s*1\s*,\s*2\s*\)\s*\)/i.test(definition);
+  if (ancienneContrainte) {
+    db.exec(`CREATE TABLE parc_nouvelle (id_parc INTEGER PRIMARY KEY AUTOINCREMENT,
+      id_modele INTEGER NOT NULL REFERENCES modele(id_modele), n_serie TEXT NOT NULL UNIQUE,
+      date_achat TEXT NOT NULL, garantie INTEGER CHECK (garantie IN (0, 1, 2, 5, 10)), date_fin_garantie TEXT,
+      id_etat INTEGER NOT NULL REFERENCES etat(id_etat));
+      INSERT INTO parc_nouvelle SELECT id_parc, id_modele, n_serie, date_achat, garantie, date_fin_garantie, id_etat FROM parc;
+      DROP TABLE parc;
+      ALTER TABLE parc_nouvelle RENAME TO parc;`);
+    save();
+  }
+
   if (!all("SELECT 1 FROM etat").length) {
     ["Neuf", "Bon", "Usagé", "En réparation", HS].forEach((e, i) => db.run("INSERT INTO etat (etat, ordre) VALUES (?, ?)", [e, i + 1]));
     save();
