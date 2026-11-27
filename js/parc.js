@@ -12,18 +12,19 @@ export function fillModeles(choisi) {
 
 export function finGarantie() {
   const d = $("#achat")?.value, out = $("#fin"); if (!out) return;
-  out.value = d ? fr(addYears(d, +$("#garantie").value)) : "";
+  out.value = d ? (+$("#garantie").value === 0 ? "À vie" : fr(addYears(d, +$("#garantie").value))) : "";
 }
 
 export function render() {
   const rows = parcRows(), ma = marquesList(), et = etatsList(), today = new Date().toISOString().slice(0, 10);
   MODELES = all("SELECT * FROM modele ORDER BY modele COLLATE NOCASE");
   const e = rows.find(r => r.id_parc === state.editId) || {};
+  const garantie = e.garantie ?? 1;
   const table = l => `<div class="wrap"><table>
     <tr><th>Marque</th><th>Modèle</th><th>N° série</th><th>Date d'achat</th><th>Garantie</th><th>Fin de garantie</th><th>État</th><th></th></tr>
     ${l.map(r => `<tr><td>${esc(r.marque)}</td><td>${esc(r.modele)}</td><td>${esc(r.n_serie)}</td><td>${fr(r.date_achat)}</td>
-      <td>${r.garantie} an${r.garantie === 2 ? "s" : ""}</td>
-      <td${r.date_fin_garantie < today ? ' class="exp" title="Garantie expirée"' : ""}>${fr(r.date_fin_garantie)}</td>
+      <td>${r.garantie === 0 ? "À vie" : `${r.garantie} an${r.garantie > 1 ? "s" : ""}`}</td>
+      <td${r.date_fin_garantie && r.date_fin_garantie < today ? ' class="exp" title="Garantie expirée"' : ""}>${r.garantie === 0 ? "À vie" : fr(r.date_fin_garantie)}</td>
       <td><span class="etat ${r.etat === "Neuf" ? "neuf" : r.etat === HS ? "hs" : ""}">${esc(r.etat)}</span></td>
       <td class="act"><button type="button" class="ghost" data-act="editParc" data-id="${r.id_parc}">Modifier</button>
         ${delBtn("delParc", r.id_parc, "Supprimer " + r.n_serie + " ?")}</td></tr>`).join("") || '<tr><td colspan="8" class="muted">Aucune ligne.</td></tr>'}
@@ -36,7 +37,7 @@ export function render() {
       <label>Modèle<select id="modele" name="id_modele" required><option value="">Choisir une marque</option></select></label>
       <label>N° série<input name="n_serie" value="${esc(e.n_serie)}" required></label>
       <label>Date d'achat<input type="date" id="achat" name="date_achat" value="${esc(e.date_achat)}" required></label>
-      <label>Garantie<select id="garantie" name="garantie"><option value="1">1 an</option><option value="2"${e.garantie === 2 ? " selected" : ""}>2 ans</option></select></label>
+      <label>Garantie<select id="garantie" name="garantie"><option value="1"${garantie === 1 ? " selected" : ""}>1 an</option><option value="2"${garantie === 2 ? " selected" : ""}>2 ans</option><option value="5"${garantie === 5 ? " selected" : ""}>5 ans</option><option value="10"${garantie === 10 ? " selected" : ""}>10 ans</option><option value="0"${garantie === 0 ? " selected" : ""}>À vie</option></select></label>
       <label>Fin de garantie<input id="fin" readonly tabindex="-1" size="10"></label>
       <label>État<select name="id_etat">${et.map(s => `<option value="${s.id_etat}"${e.id_etat === s.id_etat ? " selected" : ""}>${esc(s.etat)}</option>`).join("")}</select></label>
       <button>${e.id_parc ? "Enregistrer" : "Ajouter"}</button>
