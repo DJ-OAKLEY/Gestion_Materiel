@@ -2,20 +2,30 @@
 import { $, HS, state, esc, fr, addYears, delBtn } from "./util.js";
 import { all, marquesList, etatsList, parcRows } from "./db.js";
 
+const LIGNES_PAR_PAGE = 10;
 let MODELES = [];
 let marqueActive = null;
 let listeActive = "service";
+let pageActive = 1;
 
 document.addEventListener("click", e => {
   const onglet = e.target.closest("[data-parc-marque]");
   if (onglet) {
     marqueActive = Number(onglet.dataset.parcMarque);
+    pageActive = 1;
     render();
   }
 
   const liste = e.target.closest("[data-parc-list]");
   if (liste) {
     listeActive = liste.dataset.parcList;
+    pageActive = 1;
+    render();
+  }
+
+  const page = e.target.closest("[data-parc-page]");
+  if (page) {
+    pageActive = Number(page.dataset.parcPage);
     render();
   }
 });
@@ -39,15 +49,27 @@ export function render() {
 
   if (!ma.some(m => m.id_marque === marqueActive)) marqueActive = ma[0]?.id_marque ?? null;
 
-  const table = l => `<div class="wrap"><table>
-    <tr><th>Modèle</th><th>N° série</th><th>Date d'achat</th><th>Garantie</th><th>Fin de garantie</th><th>État</th><th></th></tr>
-    ${l.map(r => `<tr><td>${esc(r.modele)}</td><td>${esc(r.n_serie)}</td><td>${fr(r.date_achat)}</td>
-      <td>${r.garantie === 0 ? "À vie" : `${r.garantie} an${r.garantie > 1 ? "s" : ""}`}</td>
-      <td${r.date_fin_garantie && r.date_fin_garantie < today ? ' class="exp" title="Garantie expirée"' : ""}>${r.garantie === 0 ? "À vie" : fr(r.date_fin_garantie)}</td>
-      <td><span class="etat ${r.etat === "Neuf" ? "neuf" : r.etat === HS ? "hs" : ""}">${esc(r.etat)}</span></td>
-      <td class="act"><button type="button" class="ghost" data-act="editParc" data-id="${r.id_parc}">Modifier</button>
-        ${delBtn("delParc", r.id_parc, "Supprimer " + r.n_serie + " ?")}</td></tr>`).join("") || '<tr><td colspan="7" class="muted">Aucune ligne pour cette marque.</td></tr>'}
-    </table></div>`;
+  const table = l => {
+    const pages = Math.max(1, Math.ceil(l.length / LIGNES_PAR_PAGE));
+    pageActive = Math.min(pageActive, pages);
+    const debut = (pageActive - 1) * LIGNES_PAR_PAGE;
+    const visibles = l.slice(debut, debut + LIGNES_PAR_PAGE);
+    const pagination = pages > 1 ? `<nav class="pagination" aria-label="Pagination du tableau">
+      <button type="button" class="ghost" data-parc-page="${pageActive - 1}"${pageActive === 1 ? " disabled" : ""} aria-label="Page précédente">Précédent</button>
+      ${Array.from({ length: pages }, (_, i) => i + 1).map(n => `<button type="button" class="ghost page-number${n === pageActive ? " active" : ""}" data-parc-page="${n}"${n === pageActive ? ' aria-current="page"' : ""}>${n}</button>`).join("")}
+      <button type="button" class="ghost" data-parc-page="${pageActive + 1}"${pageActive === pages ? " disabled" : ""} aria-label="Page suivante">Suivant</button>
+    </nav>` : "";
+
+    return `<div class="wrap"><table>
+      <tr><th>Modèle</th><th>N° série</th><th>Date d'achat</th><th>Garantie</th><th>Fin de garantie</th><th>État</th><th></th></tr>
+      ${visibles.map(r => `<tr><td>${esc(r.modele)}</td><td>${esc(r.n_serie)}</td><td>${fr(r.date_achat)}</td>
+        <td>${r.garantie === 0 ? "À vie" : `${r.garantie} an${r.garantie > 1 ? "s" : ""}`}</td>
+        <td${r.date_fin_garantie && r.date_fin_garantie < today ? ' class="exp" title="Garantie expirée"' : ""}>${r.garantie === 0 ? "À vie" : fr(r.date_fin_garantie)}</td>
+        <td><span class="etat ${r.etat === "Neuf" ? "neuf" : r.etat === HS ? "hs" : ""}">${esc(r.etat)}</span></td>
+        <td class="act"><button type="button" class="ghost" data-act="editParc" data-id="${r.id_parc}">Modifier</button>
+          ${delBtn("delParc", r.id_parc, "Supprimer " + r.n_serie + " ?")}</td></tr>`).join("") || '<tr><td colspan="7" class="muted">Aucune ligne pour cette marque.</td></tr>'}
+      </table></div>${pagination}`;
+  };
 
   const actifs = rows.filter(r => r.etat !== HS), arch = rows.filter(r => r.etat === HS);
   const lignesVisibles = (listeActive === "archives" ? arch : actifs).filter(r => r.id_marque === marqueActive);
